@@ -5,6 +5,7 @@ import { focusManager, VueQueryPlugin } from '@tanstack/vue-query'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { createApp } from 'vue'
 
+import { initAero } from '@/aero'
 import App from '@/App.vue'
 import { overlayScrollbarsDirective } from '@/directives/overlayScrollbars'
 import { setupErrorReporting } from '@/helpers/error-reporting'
@@ -43,6 +44,7 @@ async function mount() {
 	debugStartup('Vue mount started')
 	app.mount('#app')
 	debugStartup('Vue mount completed')
+	void initAero()
 }
 
 void mount()

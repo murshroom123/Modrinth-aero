@@ -1,0 +1,21 @@
+{
+	"identifier": "aero",
+	"description": "Lets the main window read the user style folder (<app data>/aero).",
+	"local": true,
+	"windows": [
+		"main"
+	],
+	"permissions": [
+		{
+			"identifier": "fs:scope",
+			"allow": [
+				{
+					"path": "$APPDATA/aero"
+				},
+				{
+					"path": "$APPDATA/aero/**"
+				}
+			]
+		}
+	]
+}

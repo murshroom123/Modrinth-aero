@@ -1,5 +1,26 @@
 {
 	"bundle": {
 		"createUpdaterArtifacts": false
+	},
+	"app": {
+		"security": {
+			"assetProtocol": {
+				"scope": [
+					"$APPDATA/caches/icons/*",
+					"$APPCONFIG/caches/icons/*",
+					"$CONFIG/caches/icons/*",
+					"$APPDATA/profiles/*/saves/*/icon.png",
+					"$APPCONFIG/profiles/*/saves/*/icon.png",
+					"$CONFIG/profiles/*/saves/*/icon.png",
+					"$APPDATA/aero/**"
+				]
+			},
+			"capabilities": [
+				"ads",
+				"core",
+				"plugins",
+				"aero"
+			]
+		}
 	}
 }

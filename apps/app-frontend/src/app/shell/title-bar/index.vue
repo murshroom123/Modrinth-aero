@@ -3,6 +3,8 @@ import { ChevronLeftIcon, ChevronRightIcon, RightArrowIcon } from '@modrinth/ass
 import { defineMessages, IconButton, TextLogo, useVIntl } from '@modrinth/ui'
 import { useRouter } from 'vue-router'
 
+import aeroLogo from '@/assets/aero-logo.png'
+
 import AppActionBar from './action-bar.vue'
 import Breadcrumbs from './breadcrumbs.vue'
 import WindowControls from './window-controls.vue'
@@ -33,7 +35,10 @@ const messages = defineMessages({
 		class="app-title-bar relative z-[2] flex bg-bg-raised pl-1 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
 	>
 		<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-			<TextLogo class="h-7 w-auto shrink-0 text-contrast pointer-events-none" />
+			<img :src="aeroLogo" alt="" class="aero-logo h-7 w-7 shrink-0 pointer-events-none" />
+			<div class="aero-wordmark ml-1.5 shrink-0 overflow-hidden pointer-events-none">
+				<TextLogo class="aero-wordmark-svg h-7 w-auto shrink-0 text-contrast pointer-events-none" />
+			</div>
 			<div data-tauri-drag-region class="ml-2 flex shrink-0 items-center gap-2">
 				<IconButton
 					type="outlined"
@@ -97,5 +102,10 @@ const messages = defineMessages({
 	box-shadow:
 		inset 0 1px 0 rgba(255, 255, 255, 0.25),
 		inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* aero: the wordmark SVG starts with the round mark; shift it out of view */
+.aero-wordmark-svg {
+	margin-left: -1.9rem;
 }
 </style>
