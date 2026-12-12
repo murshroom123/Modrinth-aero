@@ -1,0 +1,84 @@
+name: Aero build (Windows)
+
+# Builds this fork's customized Modrinth App for 64-bit Windows on a GitHub-hosted
+# runner and publishes the installer as a release. No code signing, no auto-updater.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aero
+
+concurrency:
+  group: aero-build
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  AERO_VERSION: '0.24.2'
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  build:
+    name: Build installer
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      VITE_STRIPE_PUBLISHABLE_KEY: pk_live_51JbFxJJygY5LJFfKLVVldb10HlLt24p421OWRsTOWc5sXYFOnFUXWieSc6HD3PHo25ktx8db1WcHr36XGFvZFVUz00V9ixrCs5
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set application version and environment
+        shell: bash
+        run: |
+          sed -i -E '0,/^version = "[^"]*"/s//version = "'"$AERO_VERSION"'"/' apps/app/Cargo.toml
+          sed -i -E '0,/^version = "[^"]*"/s//version = "'"$AERO_VERSION"'"/' packages/app-lib/Cargo.toml
+          node -e "const fs=require('fs');const f='apps/app-frontend/package.json';const p=JSON.parse(fs.readFileSync(f,'utf8'));p.version=process.env.AERO_VERSION;fs.writeFileSync(f,JSON.stringify(p,null,'\t')+'\n')"
+          grep -m1 '^version' apps/app/Cargo.toml packages/app-lib/Cargo.toml
+          grep -m1 '"version"' apps/app-frontend/package.json
+          cp packages/app-lib/.env.prod packages/app-lib/.env
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build Windows app
+        run: |
+          $env:JAVA_HOME = "$env:JAVA_HOME_17_X64"
+          pnpm --filter=@modrinth/app run tauri build --config tauri-aero.conf.json --verbose --bundles nsis '--' --profile release-with-thin-lto
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: modrinth-aero-windows-x64
+          path: target/release-with-thin-lto/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: aero-${{ github.run_number }}
+          name: Modrinth Aero ${{ env.AERO_VERSION }} (build ${{ github.run_number }})
+          body: Unofficial personal build based on Modrinth App ${{ env.AERO_VERSION }}. Not signed, no auto-update.
+          files: target/release-with-thin-lto/bundle/nsis/*-setup.exe
