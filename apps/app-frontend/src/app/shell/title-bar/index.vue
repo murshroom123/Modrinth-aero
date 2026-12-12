@@ -87,5 +87,15 @@ const messages = defineMessages({
 .app-title-bar {
 	height: var(--top-bar-height);
 	padding-right: var(--window-controls-width, 0px);
+	/* aero: light-to-dark header gradient */
+	background-image: linear-gradient(
+		to bottom,
+		rgba(255, 255, 255, 0.22) 0%,
+		rgba(255, 255, 255, 0.07) 45%,
+		rgba(0, 0, 0, 0.18) 100%
+	);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.25),
+		inset 0 -1px 0 rgba(0, 0, 0, 0.45);
 }
 </style>
